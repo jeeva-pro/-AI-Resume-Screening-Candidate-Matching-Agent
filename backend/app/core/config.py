@@ -2,6 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,9 +31,17 @@ class Settings(BaseSettings):
     # Google Drive API
     GOOGLE_DRIVE_ENABLED: bool = False
     GOOGLE_DRIVE_CREDENTIALS_FILE: str = ""
+    GOOGLE_DRIVE_CREDENTIALS_JSON: str = ""
     GOOGLE_DRIVE_FOLDER_ID: str = ""
     GOOGLE_DRIVE_FOLDER_NAME: str = "AI_Resume_Screening_Vault"
     LOCAL_RESUME_VAULT_DIR: str = "./storage/resumes"
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        if isinstance(value, str) and value.startswith("postgres://"):
+            return "postgresql://" + value[len("postgres://") :]
+        return value
 
     # Limits
     MAX_RESUME_SIZE_MB: int = 10

@@ -1,4 +1,5 @@
 import io
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -34,6 +35,8 @@ class GoogleDriveStorageService:
     def is_configured(self) -> bool:
         if not settings.GOOGLE_DRIVE_ENABLED:
             return False
+        if (settings.GOOGLE_DRIVE_CREDENTIALS_JSON or "").strip():
+            return True
         creds_path = settings.GOOGLE_DRIVE_CREDENTIALS_FILE
         return bool(creds_path and Path(creds_path).is_file())
 
@@ -44,10 +47,15 @@ class GoogleDriveStorageService:
         from google.oauth2.service_account import Credentials
         from googleapiclient.discovery import build
 
-        creds = Credentials.from_service_account_file(
-            settings.GOOGLE_DRIVE_CREDENTIALS_FILE,
-            scopes=self.SCOPES,
-        )
+        raw_json = (settings.GOOGLE_DRIVE_CREDENTIALS_JSON or "").strip()
+        if raw_json:
+            info = json.loads(raw_json)
+            creds = Credentials.from_service_account_info(info, scopes=self.SCOPES)
+        else:
+            creds = Credentials.from_service_account_file(
+                settings.GOOGLE_DRIVE_CREDENTIALS_FILE,
+                scopes=self.SCOPES,
+            )
         self._drive_service = build("drive", "v3", credentials=creds, cache_discovery=False)
         return self._drive_service
 
