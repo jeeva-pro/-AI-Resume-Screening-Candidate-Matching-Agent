@@ -1,0 +1,108 @@
+{
+  "info": {
+    "name": "TalentLens AI - Resume Screening & Candidate Matching API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "jobId", "value": "" },
+    { "key": "candidateId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"recruiter@talentlens.ai\",\n  \"password\": \"Recruiter@2026\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Jobs - Create Job",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/jobs/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Senior AI Full-Stack Engineer\",\n  \"department\": \"AI Engineering\",\n  \"location\": \"Remote\",\n  \"employment_type\": \"Full-time\",\n  \"description\": \"Build FastAPI, Next.js, PostgreSQL and Gemini AI systems.\",\n  \"required_skills\": [\"Python\", \"FastAPI\", \"Next.js\", \"TypeScript\", \"PostgreSQL\"],\n  \"preferred_skills\": [\"PyMuPDF\", \"Google Gemini\"],\n  \"min_experience_years\": 3.0,\n  \"qualification\": \"Bachelor's Degree in Computer Science\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Jobs - List Jobs",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/jobs/"
+      }
+    },
+    {
+      "name": "Resumes - Bulk Upload PDFs",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/resumes/upload",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "job_id", "value": "{{jobId}}", "type": "text" },
+            { "key": "files", "type": "file", "src": "" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Matching - Run Screening",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/matching/{{jobId}}",
+        "body": { "mode": "raw", "raw": "{}" }
+      }
+    },
+    {
+      "name": "Matching - Get Results",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/matching/{{jobId}}/results"
+      }
+    },
+    {
+      "name": "Matching - Top 50 Candidates",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/matching/{{jobId}}/top-candidates?limit=50"
+      }
+    },
+    {
+      "name": "Candidates - Profile Detail",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/candidates/{{candidateId}}"
+      }
+    },
+    {
+      "name": "Screening - History",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/screening/history"
+      }
+    }
+  ]
+}
